@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inspirational Quotes Gallery</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: {
+                            900: '#0f1115', // Main background
+                            800: '#1a1d24', // Card background
+                            700: '#2d313a', // Border / Hover
+                            600: '#424855', // Muted text
+                        },
+                        accent: {
+                            500: '#6366f1', // Primary accent
+                            400: '#818cf8', // Hover accent
+                        }
+                    },
+                    borderRadius: {
+                        'sm': '0.25rem',
+                        DEFAULT: '0.375rem',
+                        'md': '0.5rem',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body class="bg-dark-900 text-gray-100 min-h-screen font-sans antialiased selection:bg-accent-500 selection:text-white pb-16 relative">
+    
+    <!-- Ambient Background effect -->
+    <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-accent-500/10 blur-[120px]"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-purple-500/10 blur-[120px]"></div>
+    </div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
+        
+        <!-- Header -->
+        <header class="text-center mb-16 space-y-4">
+            <div class="inline-flex items-center justify-center space-x-2 bg-dark-800 border border-dark-700 px-4 py-1.5 rounded text-sm text-gray-300 font-medium mb-4">
+                <i class="ph ph-sparkle text-accent-400"></i>
+                <span>Daily Inspiration</span>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold tracking-tight text-white">
+                Discover <span class="text-transparent bg-clip-text bg-gradient-to-r from-accent-400 to-purple-400">Profound</span> Quotes
+            </h1>
+            <p class="text-gray-400 max-w-2xl mx-auto text-lg">
+                Explore a curated collection of thoughts and wisdom from the greatest minds. Click on any quote to view more details.
+            </p>
+        </header>
+
+        <!-- Loading State -->
+        <div id="loading-indicator" class="flex flex-col items-center justify-center py-20 hidden">
+            <i class="ph ph-circle-notch ph-spin text-4xl text-accent-500 mb-4"></i>
+            <p class="text-gray-400">Fetching wisdom...</p>
+        </div>
+
+        <!-- Quotes Grid -->
+        <div id="quotes-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+            <!-- Quotes will be injected here via JS -->
+        </div>
+
+        <!-- Pagination -->
+        <div class="flex items-center justify-center mt-12 border-t border-dark-700 pt-8">
+            <nav id="pagination" class="flex items-center gap-1 sm:gap-2" aria-label="Pagination">
+                <!-- Pagination buttons will be injected here via JS -->
+            </nav>
+        </div>
+
+    </div>
+
+    <!-- Modal for Quote Details -->
+    <div id="quote-modal" class="fixed inset-0 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 backdrop-blur-sm bg-black/60 p-4">
+        <!-- Modal Content -->
+        <div class="modal-content relative w-full max-w-2xl bg-dark-800 border border-dark-700 rounded shadow-2xl overflow-hidden transform scale-95 transition-transform duration-300">
+            
+            <button id="close-modal" class="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors bg-dark-700/50 hover:bg-dark-700 rounded p-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500">
+                <i class="ph ph-x text-xl"></i>
+            </button>
+
+            <div class="p-8 sm:p-10">
+                <div class="flex items-center gap-2 mb-6">
+                    <i class="ph-fill ph-quotes text-3xl text-accent-500/50"></i>
+                </div>
+                
+                <h2 id="modal-quote-content" class="text-2xl sm:text-3xl font-medium leading-snug mb-8 text-gray-100"></h2>
+                
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-t border-dark-700 pt-6">
+                    <div>
+                        <p id="modal-quote-author" class="font-semibold text-lg text-white mb-1"></p>
+                        <p id="modal-quote-tags" class="flex flex-wrap gap-2 mt-2"></p>
+                    </div>
+                    <div class="text-sm text-gray-500 flex flex-col items-start sm:items-end gap-1">
+                        <div class="flex items-center gap-1.5">
+                            <i class="ph ph-calendar-blank"></i>
+                            <span id="modal-quote-date"></span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <i class="ph ph-hash"></i>
+                            <span>ID: <span id="modal-quote-id"></span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-dark-900/50 px-8 py-4 border-t border-dark-700 flex justify-end gap-3">
+                 <button id="copy-quote-btn" class="flex items-center gap-2 px-4 py-2 bg-dark-700 hover:bg-dark-600 text-white rounded transition-colors text-sm font-medium focus:outline-none focus:ring-2 focus:ring-accent-500">
+                    <i class="ph ph-copy"></i>
+                    <span>Copy Quote</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
